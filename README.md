@@ -1,8 +1,8 @@
 # AIKEA
 
-**Design flat-pack furniture with Claude, get back a kit a CNC shop can cut.**
+**Turn a furniture sketch in words into a CNC fabrication package.**
 
-AIKEA is a [Model Context Protocol](https://modelcontextprotocol.io) server. You describe a bookcase, cabinet, storage cube or desk, and Claude designs it through AIKEA. The server works out every panel and its machining, and produces a fabrication package:
+Tell Claude the size of your space, the material you have, and what the piece needs to hold. AIKEA is a Model Context Protocol (MCP) server for bookcases, cabinets, storage cubes and desks. Review the preview, revise the design, then export the files for a shop to check:
 
 - **CNC-ready DXFs:** nested sheet layouts plus one file per part, with a layer for each operation (profile, drill Ø×depth, groove)
 - **Cut list and hardware list** that includes spares (cam locks, dowels, confirmat screws, shelf pins, anti-tip kit)
@@ -13,6 +13,14 @@ AIKEA is a [Model Context Protocol](https://modelcontextprotocol.io) server. You
 | Preview | Step drawing | Instructions |
 |---|---|---|
 | ![preview](docs/preview.png) | ![step](docs/step2.png) | ![instructions](docs/instructions.png) |
+
+## Follow a bookcase through the tools
+
+Start with the [bookcase example](examples/bookshelf.json). Ask for a wider shelf. The model chooses the new dimensions. The [design engine](src/design.ts) recalculates the panels, [joint locations](src/joinery.ts) and warnings. You can revise the same design ID until the preview fits the space.
+
+The [MCP server](src/server.ts) refuses `aikea_build` when the design has blocking errors. The [end-to-end tests](test/mcp.e2e.test.ts) exercise that refusal, inspect the exported package for a valid design and send a sample quote request to a local test shop.
+
+**Before requesting a quote**, check the latest revision for errors and confirm the recipient, quantity and contact details. The quote tool builds its own package and can send it directly to a configured webhook. A successful preview alone is insufficient for fabrication.
 
 ## How it works
 
